@@ -1,5 +1,6 @@
 import os
 import re
+from datetime import date
 
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -187,9 +188,64 @@ def profile():
                            start_date=start_date, end_date=end_date)
 
 
-@app.route("/expenses/add")
+@app.route("/analytics")
+def analytics():
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+    return render_template("analytics.html")
+
+
+CATEGORIES = ["Food", "Transport", "Bills", "Health", "Entertainment", "Shopping", "Other"]
+
+
+@app.route("/expenses/add", methods=["GET", "POST"])
 def add_expense():
-    return "Add expense — coming in Step 7"
+    if not session.get("user_id"):
+        flash("Please sign in to add an expense.")
+        return redirect(url_for("login"))
+
+    today = date.today().strftime("%Y-%m-%d")
+
+    if request.method == "POST":
+        amount_raw = request.form.get("amount", "").strip()
+        category = request.form.get("category", "").strip()
+        exp_date = request.form.get("date", "").strip()
+        description = request.form.get("description", "").strip()
+
+        errors = []
+        try:
+            amount = float(amount_raw)
+            if amount <= 0:
+                raise ValueError
+        except ValueError:
+            errors.append("Amount must be a positive number.")
+
+        if category not in CATEGORIES:
+            errors.append("Please select a valid category.")
+
+        if not _valid_date(exp_date):
+            errors.append("Please enter a valid date.")
+
+        if errors:
+            for e in errors:
+                flash(e)
+            return render_template("add_expense.html", categories=CATEGORIES,
+                                   form=request.form, today=today)
+
+        conn = get_db()
+        try:
+            conn.execute(
+                "INSERT INTO expenses (user_id, amount, category, date, description) VALUES (?, ?, ?, ?, ?)",
+                (session["user_id"], amount, category, exp_date, description or None),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+        flash("Expense added successfully.", "success")
+        return redirect(url_for("profile"))
+
+    return render_template("add_expense.html", categories=CATEGORIES, form={}, today=today)
 
 
 @app.route("/expenses/<int:id>/edit")
