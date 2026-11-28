@@ -194,9 +194,55 @@ def analytics():
     return render_template("analytics.html")
 
 
-@app.route("/expenses/add")
+CATEGORIES = ["Food", "Transport", "Bills", "Health", "Entertainment", "Shopping", "Other"]
+
+
+@app.route("/expenses/add", methods=["GET", "POST"])
 def add_expense():
-    return "Add expense — coming in Step 7"
+    if not session.get("user_id"):
+        flash("Please sign in to add an expense.")
+        return redirect(url_for("login"))
+
+    if request.method == "POST":
+        amount_raw = request.form.get("amount", "").strip()
+        category = request.form.get("category", "").strip()
+        date = request.form.get("date", "").strip()
+        description = request.form.get("description", "").strip()
+
+        errors = []
+        try:
+            amount = float(amount_raw)
+            if amount <= 0:
+                raise ValueError
+        except ValueError:
+            errors.append("Amount must be a positive number.")
+
+        if category not in CATEGORIES:
+            errors.append("Please select a valid category.")
+
+        if not _valid_date(date):
+            errors.append("Please enter a valid date.")
+
+        if errors:
+            for e in errors:
+                flash(e)
+            return render_template("add_expense.html", categories=CATEGORIES,
+                                   form=request.form)
+
+        conn = get_db()
+        try:
+            conn.execute(
+                "INSERT INTO expenses (user_id, amount, category, date, description) VALUES (?, ?, ?, ?, ?)",
+                (session["user_id"], amount, category, date, description or None),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+        flash("Expense added successfully.", "success")
+        return redirect(url_for("profile"))
+
+    return render_template("add_expense.html", categories=CATEGORIES, form={})
 
 
 @app.route("/expenses/<int:id>/edit")
