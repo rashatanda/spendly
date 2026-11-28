@@ -650,6 +650,104 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* ------------------------------------------------------------------ */
+/* Navbar active state                                                 */
+/* ------------------------------------------------------------------ */
+
+.nav-links a.nav-active {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ */
+/* Coming Soon / Analytics page                                        */
+/* ------------------------------------------------------------------ */
+
+.coming-soon-section {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5rem 2rem 6rem;
+    min-height: calc(100vh - 60px - 100px);
+}
+
+.coming-soon-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: 480px;
+    width: 100%;
+}
+
+.coming-soon-icon {
+    width: 72px;
+    height: 72px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.75rem;
+    box-shadow: 0 4px 20px rgba(26,71,42,0.25);
+}
+
+.coming-soon-badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 0.4rem 1.1rem;
+    border-radius: 999px;
+    margin-bottom: 1.5rem;
+}
+
+.coming-soon-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 4vw, 2.75rem);
+    color: var(--ink);
+    line-height: 1.1;
+    margin-bottom: 1rem;
+}
+
+.coming-soon-body {
+    font-size: 1rem;
+    color: var(--ink-muted);
+    line-height: 1.7;
+    margin-bottom: 2rem;
+}
+
+.coming-soon-dots {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.cs-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+}
+
+.cs-dot--active {
+    background: var(--accent);
+}
+
+.coming-soon-subtext {
+    font-size: 0.9rem;
+    color: var(--ink-faint);
+    margin-bottom: 2rem;
+}
+
+.coming-soon-cta {
+    min-width: 180px;
+    text-align: center;
+}
+
+/* ------------------------------------------------------------------ */
 /* Responsive                                                          */
 /* ------------------------------------------------------------------ */
 
