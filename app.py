@@ -248,9 +248,71 @@ def add_expense():
     return render_template("add_expense.html", categories=CATEGORIES, form={}, today=today)
 
 
-@app.route("/expenses/<int:id>/edit")
+@app.route("/expenses/<int:id>/edit", methods=["GET", "POST"])
 def edit_expense(id):
-    return "Edit expense — coming in Step 8"
+    if not session.get("user_id"):
+        flash("Please sign in to edit an expense.")
+        return redirect(url_for("login"))
+
+    conn = get_db()
+    try:
+        expense = conn.execute(
+            "SELECT * FROM expenses WHERE id = ?", (id,)
+        ).fetchone()
+    finally:
+        conn.close()
+
+    if expense is None:
+        flash("Expense not found.")
+        return redirect(url_for("profile"))
+
+    if expense["user_id"] != session["user_id"]:
+        flash("Not authorised.")
+        return redirect(url_for("profile"))
+
+    today = date.today().strftime("%Y-%m-%d")
+
+    if request.method == "POST":
+        amount_raw = request.form.get("amount", "").strip()
+        category = request.form.get("category", "").strip()
+        exp_date = request.form.get("date", "").strip()
+        description = request.form.get("description", "").strip()
+
+        errors = []
+        try:
+            amount = float(amount_raw)
+            if amount <= 0:
+                raise ValueError
+        except ValueError:
+            errors.append("Amount must be a positive number.")
+
+        if category not in CATEGORIES:
+            errors.append("Please select a valid category.")
+
+        if not _valid_date(exp_date):
+            errors.append("Please enter a valid date.")
+
+        if errors:
+            for e in errors:
+                flash(e)
+            return render_template("edit_expense.html", expense=expense,
+                                   categories=CATEGORIES, form=request.form, today=today)
+
+        conn = get_db()
+        try:
+            conn.execute(
+                "UPDATE expenses SET amount=?, category=?, date=?, description=? WHERE id=? AND user_id=?",
+                (amount, category, exp_date, description or None, id, session["user_id"]),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+        flash("Expense updated successfully.", "success")
+        return redirect(url_for("profile"))
+
+    return render_template("edit_expense.html", expense=expense,
+                           categories=CATEGORIES, form={}, today=today)
 
 
 @app.route("/expenses/<int:id>/delete")
