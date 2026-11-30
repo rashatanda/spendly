@@ -66,7 +66,7 @@ def get_recent_transactions(user_id, limit=10, start_date=None, end_date=None):
     conn = get_db()
     try:
         rows = conn.execute(
-            f"""SELECT date, description, category, amount
+            f"""SELECT id, date, description, category, amount
                FROM expenses WHERE {where}
                ORDER BY date DESC, id DESC LIMIT ?""",
             params,
