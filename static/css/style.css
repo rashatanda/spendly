@@ -1091,6 +1091,15 @@ a { color: inherit; text-decoration: none; }
     text-decoration: underline;
 }
 
+.action-link--danger {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: var(--danger);
+    font-family: inherit;
+}
+
 .category-badge {
     display: inline-block;
     padding: 0.2rem 0.65rem;
