@@ -93,7 +93,12 @@
                         <td>{{ t.description or "—" }}</td>
                         <td><span class="category-badge">{{ t.category }}</span></td>
                         <td class="amount-col">₹{{ "%.2f"|format(t.amount) }}</td>
-                        <td><a href="{{ url_for('edit_expense', id=t.id) }}" class="action-link">Edit</a></td>
+                        <td>
+                            <a href="{{ url_for('edit_expense', id=t.id) }}" class="action-link">Edit</a>
+                            <form method="POST" action="{{ url_for('delete_expense', id=t.id) }}" style="display:inline" onsubmit="return confirm('Delete this expense?');">
+                                <button type="submit" class="action-link action-link--danger">Delete</button>
+                            </form>
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
